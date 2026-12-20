@@ -1,0 +1,1640 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#031421">
+<title>PROJECT X</title>
+<style>
+*{
+box-sizing:border-box;
+-webkit-tap-highlight-color:transparent;
+-webkit-user-select:none;
+user-select:none;
+touch-action:none;
+}
+html,body{
+margin:0;width:100%;height:100%;
+overflow:hidden;background:#030e1c;
+font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;
+color:#e8ffff;
+}
+canvas{
+position:fixed;inset:0;width:100%;height:100%;
+display:block;
+}
+.screen{
+position:fixed;inset:0;
+display:flex;flex-direction:column;
+align-items:center;justify-content:center;
+padding:22px;
+z-index:5;
+}
+.hidden{display:none!important}
+#home{
+background:linear-gradient(180deg,#00121c15,#00111a44 40%,#00101be8);
+justify-content:flex-end;
+padding-bottom:max(40px,env(safe-area-inset-bottom));
+}
+.brand{
+font-size:10px;letter-spacing:6px;
+color:#95ebee;margin-bottom:12px;
+}
+h1{
+font-size:clamp(38px,12vw,62px);
+font-weight:200;letter-spacing:3px;
+margin:0;text-align:center;
+line-height:1.09;
+text-shadow:0 0 35px #58fff9aa;
+}
+.subtitle{
+font-size:11px;letter-spacing:5px;
+color:#90c9d6;margin:13px 0 30px;
+}
+button{
+border:1px solid #89dbec36;
+background:#123749bd;
+color:#dffaff;
+font:600 15px -apple-system,BlinkMacSystemFont,Arial;
+border-radius:17px;
+padding:16px 18px;
+min-height:51px;
+transition:transform .12s,background .12s;
+cursor:pointer;
+}
+button:active{transform:scale(.95);background:#216074}
+button:disabled{opacity:.4}
+.primary{
+background:linear-gradient(110deg,#68f1d6,#8ce9ff);
+color:#052b37;border:0;
+box-shadow:0 5px 30px #37e6da33;
+}
+.menu{
+width:min(100%,350px);
+display:flex;flex-direction:column;gap:10px;
+}
+.row{display:flex;gap:9px;width:100%}
+.row>*{flex:1;min-width:0}
+.small{
+color:#8baebe;font-size:12px;
+line-height:1.6;text-align:center;
+}
+#dialog{
+background:#000e1a99;
+backdrop-filter:blur(9px);
+-webkit-backdrop-filter:blur(9px);
+}
+.card{
+width:min(100%,390px);
+max-height:88dvh;padding:24px;
+border:1px solid #a6edff29;
+background:linear-gradient(155deg,#11374aee,#071b2bf5);
+border-radius:28px;
+box-shadow:0 25px 90px #0006;
+overflow-y:auto;
+touch-action:pan-y;
+}
+.card *{touch-action:pan-y}
+h2{font-weight:500;font-size:25px;margin:0 0 17px}
+p{font-size:14px;color:#bcd9e3;line-height:1.65}
+.gold{color:#ffda8a}
+.aqua{color:#78f6dd}
+.line{
+border-bottom:1px solid #ffffff12;
+padding:13px 0;
+display:flex;align-items:center;
+justify-content:space-between;gap:8px;
+}
+.line b{font-size:15px}
+.line small{display:block;margin-top:5px;color:#8cbbc9}
+.line button{font-size:13px;padding:10px;min-height:43px}
+.full{width:100%;margin-top:12px}
+#toast{
+position:fixed;top:23%;left:50%;
+transform:translateX(-50%);
+background:#062638ed;
+border:1px solid #9ceeff46;
+border-radius:16px;
+padding:13px 19px;
+font-size:14px;
+max-width:88%;width:max-content;
+text-align:center;
+pointer-events:none;
+z-index:10;opacity:0;
+transition:opacity .3s;
+}
+#hud{
+position:fixed;inset:0;
+pointer-events:none;
+z-index:3;
+}
+#hud button{pointer-events:auto}
+#pause{
+position:absolute;
+top:max(16px,env(safe-area-inset-top));
+right:15px;border-radius:18px;
+width:48px;min-height:48px;
+padding:0;font-size:19px;
+background:#062234a8;
+}
+#sonar{
+position:absolute;
+right:22px;
+bottom:max(37px,env(safe-area-inset-bottom));
+width:84px;height:84px;
+border-radius:50%;
+background:#0b4659b8;
+border:1px solid #8afff4a8;
+font-size:29px;padding:0;
+box-shadow:0 0 30px #4eece62e,inset 0 0 25px #64d6ee22;
+}
+#sonar small{
+display:block;font-size:9px;letter-spacing:1px;
+margin-top:3px;
+}
+#dock{
+position:absolute;left:50%;
+bottom:max(138px,calc(env(safe-area-inset-bottom) + 105px));
+transform:translateX(-50%);
+white-space:nowrap;
+background:#9df6df;color:#052a32;
+}
+#dock:active{transform:translateX(-50%) scale(.95)}
+#tip{
+position:absolute;bottom:65px;left:25px;
+font-size:12px;color:#d0f3ffb0;
+line-height:1.8;text-align:center;
+}
+#rotate{
+display:none;position:fixed;
+inset:0;z-index:99;background:#041622;
+align-items:center;justify-content:center;
+flex-direction:column;text-align:center;
+}
+@media(orientation:landscape){
+#rotate{display:flex}
+}
+</style>
+</head>
+<body>
+
+<canvas id="c"></canvas>
+
+<div id="home" class="screen">
+  <div class="brand">A B Y S S • 01</div>
+  <h1>ТИШЕ<br>ВОДЫ</h1>
+  <div class="subtitle">ПОСЛЕДНИЙ СИГНАЛ</div>
+  <div class="menu">
+    <button id="start" class="primary" onclick="begin()">Начать погружение</button>
+    <button onclick="shop()">Мастерская</button>
+    <div class="row">
+      <button onclick="journal()">Дневник</button>
+      <button onclick="settings()">Настройки</button>
+    </div>
+    <div id="stats" class="small"></div>
+  </div>
+</div>
+
+<div id="hud" class="hidden">
+  <button id="pause" onclick="pauseGame()">Ⅱ</button>
+  <button id="sonar" onclick="ping()">◎<small>СОНАР</small></button>
+  <button id="dock" class="hidden primary" onclick="finish(true)">Вернуться на базу</button>
+  <div id="tip">◉<br>Веди пальцем<br>для движения</div>
+</div>
+
+<div id="dialog" class="screen hidden">
+  <div class="card" id="card"></div>
+</div>
+
+<div id="toast"></div>
+
+<div id="rotate">
+  <div style="font-size:48px">▯</div>
+  <h2>Поверни телефон вертикально</h2>
+  <p>Так океан откроется во всей красоте</p>
+</div>
+
+<input id="loadFile" type="file" accept=".json,application/json" hidden>
+
+<script>
+"use strict";
+
+const $=id=>document.getElementById(id);
+const cv=$("c"),g=cv.getContext("2d");
+const PI=Math.PI,TAU=PI*2;
+const KEY="project_x_abyss_01";
+
+let W=390,H=844,DPR=1;
+let time=0,last=0,mode="home";
+let camX=0,camY=0;
+let rocks=[],items=[],enemies=[],fish=[],dust=[];
+let particles=[],rings=[],texts=[];
+let seed=1;
+let P=null;
+let warning=0,saveTimer=0,shake=0;
+let toastTimer;
+let joy={id:null,x:0,y:0,dx:0,dy:0};
+let audio=null,musicClock=0;
+let cinema=0;
+
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const dist=(x,y,a,b)=>Math.hypot(x-a,y-b);
+
+function fresh(){
+return {
+version:1,
+money:0,
+tank:0,
+engine:0,
+hull:0,
+sonar:0,
+magnet:0,
+dives:0,
+deep:0,
+found:[],
+species:[],
+sound:true,
+vibration:true,
+intro:false,
+ending:false,
+run:null
+};
+}
+
+let S=fresh();
+
+try{
+const data=JSON.parse(localStorage.getItem(KEY));
+if(data&&data.version===1)S={...S,...data};
+}catch{}
+
+function save(){
+try{
+if(P&&["game","pause"].includes(mode)){
+S.run=JSON.parse(JSON.stringify(P));
+}
+localStorage.setItem(KEY,JSON.stringify(S));
+}catch{
+toast("Не удалось сохранить. Сделай резервную копию.");
+}
+}
+
+function resize(){
+DPR=Math.min(devicePixelRatio||1,2);
+cv.width=innerWidth*DPR;
+cv.height=innerHeight*DPR;
+W=390;
+H=390*innerHeight/innerWidth;
+g.setTransform(cv.width/W,0,0,cv.height/H,0,0);
+if(mode==="game"&&innerWidth>innerHeight)pauseGame();
+}
+
+addEventListener("resize",resize);
+resize();
+
+function rand(){
+seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+return seed/4294967296;
+}
+
+function circle(x,y,r,c){
+g.fillStyle=c;
+g.beginPath();
+g.arc(x,y,Math.max(0,r),0,TAU);
+g.fill();
+}
+
+function line(x,y,a,b,c,w=1){
+g.strokeStyle=c;
+g.lineWidth=w;
+g.beginPath();
+g.moveTo(x,y);
+g.lineTo(a,b);
+g.stroke();
+}
+
+function ellipse(x,y,rx,ry,c){
+g.fillStyle=c;
+g.beginPath();
+g.ellipse(x,y,rx,ry,0,0,TAU);
+g.fill();
+}
+
+function box(x,y,w,h,r,c){
+if(w<=0||h<=0)return;
+r=Math.min(r,w/2,h/2);
+g.fillStyle=c;
+g.beginPath();
+g.moveTo(x+r,y);
+g.arcTo(x+w,y,x+w,y+h,r);
+g.arcTo(x+w,y+h,x,y+h,r);
+g.arcTo(x,y+h,x,y,r);
+g.arcTo(x,y,x+w,y,r);
+g.closePath();
+g.fill();
+}
+
+function text(str,x,y,size,color="#ffffff",align="left",weight=500){
+g.font=`${weight} ${size}px -apple-system,BlinkMacSystemFont,Arial`;
+g.textAlign=align;
+g.fillStyle=color;
+g.fillText(str,x,y);
+}
+
+function glow(x,y,r,color){
+const a=g.createRadialGradient(x,y,0,x,y,r);
+a.addColorStop(0,color);
+a.addColorStop(1,"transparent");
+g.fillStyle=a;
+g.fillRect(x-r,y-r,r*2,r*2);
+}
+
+function toast(t){
+$("toast").textContent=t;
+$("toast").style.opacity=1;
+clearTimeout(toastTimer);
+toastTimer=setTimeout(()=>$("toast").style.opacity=0,2600);
+}
+
+function vibrate(n=15){
+if(S.vibration&&navigator.vibrate)navigator.vibrate(n);
+}
+
+function audioOn(){
+if(!S.sound)return;
+try{
+if(!audio)audio=new (window.AudioContext||window.webkitAudioContext)();
+if(audio.state==="suspended")audio.resume();
+}catch{}
+}
+
+function tone(f,d=.25,type="sine",vol=.045,end=f){
+if(!audio||!S.sound)return;
+try{
+const o=audio.createOscillator();
+const v=audio.createGain();
+const t=audio.currentTime;
+o.type=type;
+o.frequency.setValueAtTime(f,t);
+o.frequency.exponentialRampToValueAtTime(Math.max(20,end),t+d);
+v.gain.setValueAtTime(.0001,t);
+v.gain.linearRampToValueAtTime(vol,t+.02);
+v.gain.exponentialRampToValueAtTime(.0001,t+d);
+o.connect(v);
+v.connect(audio.destination);
+o.start();
+o.stop(t+d+.03);
+}catch{}
+}
+
+function music(dt){
+if(!S.sound||!audio||mode==="pause")return;
+musicClock-=dt;
+if(musicClock<=0){
+const notes=[130.81,164.81,196,246.94,293.66,329.63,392];
+const i=Math.floor(Math.random()*notes.length);
+tone(notes[i],3.8,"sine",.014,notes[i]*1.002);
+if(Math.random()<.45)tone(65.4,5,"sine",.017,65.2);
+musicClock=1.5+Math.random()*2.2;
+}
+}
+
+function panel(html){
+$("card").innerHTML=html;
+$("dialog").classList.remove("hidden");
+$("card").scrollTop=0;
+}
+
+function closePanel(){
+$("dialog").classList.add("hidden");
+}
+
+function btn(name,fn,primary=false){
+return `<button class="full ${primary?"primary":""}" onclick="${fn}">${name}</button>`;
+}
+
+function updateMenu(){
+$("start").textContent=S.run?"Продолжить погружение":
+S.intro?"Новое погружение":"Начать погружение";
+$("stats").innerHTML=
+`<span class="gold">◆ ${S.money}</span>　·　Рекорд ${S.deep} м　·　Сигналы ${S.found.length}/4`;
+}
+
+function home(){
+P=null;
+mode="home";
+closePanel();
+$("home").classList.remove("hidden");
+$("hud").classList.add("hidden");
+updateMenu();
+}
+
+function begin(){
+audioOn();
+
+if(!S.intro&&!S.run){
+panel(`
+<div class="brand">ПРОЛОГ</div>
+<h2>Сообщение из глубины</h2>
+<p>Двадцать лет назад океан замолчал. Вместе с ним исчез исследовательский корабль «Аврора».</p>
+<p>Сегодня ночью твоя маленькая подлодка приняла четыре сигнала с разных глубин.</p>
+<p class="aqua">Последний из них содержит голос твоего отца.</p>
+<p>Веди пальцем по экрану, чтобы управлять подлодкой. Собирай золотые кристаллы и возвращайся к поверхности до окончания кислорода.</p>
+<p>Сонар укажет путь к сигналу и временно обездвижит опасных существ.</p>
+${btn("Отправиться в океан","startDive()",true)}
+`);
+return;
+}
+startDive();
+}
+
+const relics=[
+{x:720,y:650,name:"Старый компас"},
+{x:210,y:1420,name:"Чёрный ящик"},
+{x:790,y:2250,name:"Фотография"},
+{x:405,y:3150,name:"Последний сигнал"}
+];
+
+const stories=[
+"Компас остановился на одной отметке. На обратной стороне нацарапано: «Не бойся глубины. Бойся тишины».",
+"Запись капитана: «Мы нашли нечто огромное. Оно испугано. Люди наверху считают его чудовищем, но они ошибаются».",
+"На фотографии — ты в детстве рядом с отцом. Позади вас из воды показался огромный светящийся хвост.",
+"«Если ты это слышишь, значит, ты нашёл дорогу. Я остался, чтобы защитить последнего хранителя океана. Теперь его песня принадлежит тебе»."
+];
+
+const zones=[
+["Солнечные воды","#126d83","#06394e"],
+["Сад медуз","#155476","#082740"],
+["Затонувший город","#293969","#101930"],
+["Бездна","#241c48","#080d23"],
+["Сердце океана","#123e51","#051122"]
+];
+
+const upgrades=[
+["tank","Кислородный баллон","Больше времени под водой",90],
+["engine","Турбины","Выше скорость движения",110],
+["hull","Обшивка","Больше прочности",100],
+["sonar","Сонар","Быстрее перезарядка",85],
+["magnet","Магнит","Притягивает кристаллы",75]
+];
+
+function capacity(){return 36+S.tank*9}
+function maximumHP(){return 100+S.hull*25}
+function speed(){return 132+S.engine*17}
+function cooldown(){return 10-S.sonar*1.15}
+
+function shop(){
+let h=`<h2>Мастерская</h2>
+<div class="gold">◆ ${S.money} кристаллов</div>
+<p>Улучшай подлодку, чтобы добраться до самых глубоких точек океана.</p>`;
+
+upgrades.forEach(([key,name,desc,base],i)=>{
+const lv=S[key];
+const cost=Math.round(base*Math.pow(1.65,lv));
+h+=`<div class="line">
+<div><b>${name}</b>
+<small>${desc}</small>
+<small class="aqua">${"◆".repeat(lv)}${"◇".repeat(5-lv)}　${lv}/5</small>
+</div>
+<button ${lv>=5||cost>S.money||S.run?"disabled":""} onclick="buy(${i})">
+${lv>=5?"MAX":"◆ "+cost}</button>
+</div>`;
+});
+
+if(S.run)h+=`<p>Сначала закончи текущее погружение.</p>`;
+h+=btn("Назад","closePanel()");
+panel(h);
+}
+
+function buy(i){
+const [key,,,base]=upgrades[i];
+const cost=Math.round(base*Math.pow(1.65,S[key]));
+if(S[key]>=5||S.money<cost||S.run)return;
+S.money-=cost;
+S[key]++;
+tone(450,.35,"sine",.06,800);
+save();updateMenu();shop();
+}
+
+function journal(){
+let h=`<h2>Дневник экспедиции</h2>
+<p>Погружений: ${S.dives}<br>
+Максимальная глубина: ${S.deep} м<br>
+Найдено сигналов: ${S.found.length}/4</p>`;
+
+relics.forEach((r,i)=>{
+let ok=S.found.includes(i);
+h+=`<div class="line">
+<div>
+<b class="${ok?"aqua":""}">${ok?r.name:"Неизвестный сигнал"}</b>
+<small>Глубина ${Math.round(r.y/10)} м</small>
+${ok?`<p>${stories[i]}</p>`:""}
+</div></div>`;
+});
+
+h+=`<h2 style="margin-top:22px">Обитатели океана</h2>`;
+const names=["Серебряная стая","Лунная медуза","Рыба-фонарь","Призрачный скат","Хранитель"];
+names.forEach((n,i)=>{
+h+=`<div class="line"><b>${S.species.includes(i)?n:"??? "}</b><span>${S.species.includes(i)?"✓":"·"}</span></div>`;
+});
+
+if(S.ending)h+=btn("Ещё раз увидеть финал","ending()",true);
+h+=btn("Назад","closePanel()");
+panel(h);
+}
+
+function settings(){
+panel(`
+<h2>Настройки</h2>
+<button class="full" onclick="S.sound=!S.sound;audioOn();save();settings()">Звук: ${S.sound?"ВКЛ":"ВЫКЛ"}</button>
+<button class="full" onclick="S.vibration=!S.vibration;save();settings()">Вибрация: ${S.vibration?"ВКЛ":"ВЫКЛ"}</button>
+<p>Прогресс автоматически сохраняется на этом устройстве.</p>
+${btn("Сохранить копию в файлы","exportSave()",true)}
+${btn("Загрузить сохранение","$('loadFile').click()")}
+${btn("Как играть","help()")}
+${btn("Назад","closePanel()")}
+<p class="small">ТИШЕ ВОДЫ • версия 0.1</p>
+`);
+}
+
+function help(){
+panel(`
+<h2>Как играть</h2>
+<p>◉ Зажми свободную область экрана и веди палец в нужную сторону.</p>
+<p class="gold">◆ Золотые кристаллы — валюта для мастерской.</p>
+<p>◌ Голубые пузырьки восстанавливают кислород.</p>
+<p>✚ Зелёные контейнеры ремонтируют подлодку.</p>
+<p class="aqua">◎ Сонар оглушает существ, показывает направление к сигналу и изучает обитателей.</p>
+<p>Красные медузы опасны. Не касайся их.</p>
+<p>Найдя сигнал, вернись к поверхности и нажми «Вернуться на базу». При аварии сигнал будет потерян, но часть кристаллов сохранится.</p>
+${btn("Понятно","settings()",true)}
+`);
+}
+
+function exportSave(){
+save();
+let url=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));
+const a=document.createElement("a");
+a.href=url;
+a.download="Abyss_Save.json";
+document.body.appendChild(a);
+a.click();a.remove();
+setTimeout(()=>URL.revokeObjectURL(url),3000);
+}
+
+$("loadFile").onchange=async e=>{
+try{
+let file=e.target.files[0];
+if(!file)return;
+let d=JSON.parse(await file.text());
+const validArray=(a,m)=>Array.isArray(a)&&a.every(n=>Number.isInteger(n)&&n>=0&&n<m);
+if(d.version!==1||
+!["money","dives","deep",...upgrades.map(a=>a[0])].every(k=>Number.isSafeInteger(d[k])&&d[k]>=0)||
+!upgrades.every(a=>d[a[0]]<=5)||
+!validArray(d.found,4)||!validArray(d.species,5))throw Error();
+if(d.run){
+let r=d.run;
+if(!["x","y","air","hp","gold","seed","vx","vy"].every(k=>Number.isFinite(r[k]))||
+!validArray(r.got,4)||!validArray(r.taken,10000))throw Error();
+}
+if(confirm("Заменить текущее сохранение?")){
+S={...fresh(),...d};
+S.found=[...new Set(S.found)];
+S.species=[...new Set(S.species)];
+save();home();toast("Сохранение загружено");
+}
+}catch{toast("Не удалось загрузить сохранение")}
+e.target.value="";
+};
+
+function generateWorld(){
+seed=P.seed;
+rocks=[];items=[];enemies=[];fish=[];dust=[];
+
+for(let i=0;i<34;i++){
+let x=80+rand()*800;
+let y=250+i*92;
+let r=24+rand()*48;
+
+if(relics.some(a=>dist(x,y,a.x,a.y)<r+100))continue;
+rocks.push({x,y,r,k:rand()*8});
+}
+
+function clearPlace(x,y,r){
+return !rocks.some(a=>dist(x,y,a.x,a.y)<a.r+r);
+}
+
+for(let i=0;i<170;i++){
+let x=40+rand()*880;
+let y=130+rand()*3150;
+if(!clearPlace(x,y,25))continue;
+items.push({x,y,type:0,value:8+Math.floor(y/330)*2,k:rand()*8});
+}
+
+for(let i=0;i<19;i++){
+let y=280+i*160;
+for(let t=0;t<12;t++){
+let x=65+rand()*830;
+if(clearPlace(x,y,28)){
+items.push({x,y,type:1,k:rand()*7});
+break;
+}
+}
+}
+
+for(let i=0;i<8;i++){
+let x=60+rand()*840,y=390+i*360;
+if(clearPlace(x,y,25))items.push({x,y,type:2,k:rand()*6});
+}
+
+relics.forEach((r,i)=>{
+if(!S.found.includes(i))
+items.push({x:r.x,y:r.y,type:3,id:i,k:i});
+});
+
+for(let i=0;i<42;i++){
+let x=60+rand()*840;
+let y=460+rand()*2800;
+if(!clearPlace(x,y,45))continue;
+enemies.push({x,y,k:rand()*TAU,stun:0});
+}
+
+for(let i=0;i<55;i++){
+fish.push({
+x:rand()*960,y:rand()*3280,
+s:5+rand()*11,k:rand()*10,
+dir:rand()<.5?-1:1
+});
+}
+
+for(let i=0;i<390;i++){
+dust.push({x:rand()*960,y:rand()*3430-80,k:rand()*TAU,r:.4+rand()*1.5});
+}
+
+items.forEach((a,i)=>a.index=i);
+}
+
+function startDive(){
+audioOn();
+closePanel();
+S.intro=true;
+
+if(S.run){
+P=JSON.parse(JSON.stringify(S.run));
+}else{
+S.dives++;
+P={
+x:480,y:65,vx:0,vy:0,
+air:capacity(),hp:maximumHP(),
+gold:0,seed:Math.floor(Math.random()*10000000),
+taken:[],got:[],cool:0,inv:0,
+direction:1,angle:0,scan:0,
+elapsed:0,zone:0,deep:0
+};
+}
+
+mode="game";
+generateWorld();
+rings=[];particles=[];texts=[];
+warning=0;
+camX=clamp(P.x-W/2,0,960-W);
+camY=clamp(P.y-H*.42,-125,3400-H);
+$("home").classList.add("hidden");
+$("hud").classList.remove("hidden");
+$("tip").classList.toggle("hidden",S.dives>1);
+joy.id=null;
+save();
+tone(150,1,"sine",.06,330);
+}
+
+function pauseGame(){
+if(mode!=="game")return;
+mode="pause";
+joy.id=null;
+save();
+$("hud").classList.add("hidden");
+panel(`
+<h2>Погружение приостановлено</h2>
+<p>Глубина: ${Math.round(P.y/10)} м<br>
+Кислород: ${Math.ceil(P.air)} сек.<br>
+Собрано: <span class="gold">◆ ${P.gold}</span></p>
+${btn("Продолжить","resume()",true)}
+${btn("Сохранить и выйти","leave()")}
+${btn("Аварийное всплытие","emergency()")}
+`);
+}
+
+function resume(){
+mode="game";
+closePanel();
+$("hud").classList.remove("hidden");
+audioOn();
+}
+
+function leave(){
+save();home();
+}
+
+function emergency(){
+if(confirm("Потеряешь часть добычи и неподтверждённые сигналы. Всплыть?")){
+finish(false);
+}
+}
+
+function finish(ok){
+if(!P)return;
+
+let money=ok?P.gold:Math.floor(P.gold*.35);
+let found=ok?P.got.filter(i=>!S.found.includes(i)):[];
+let depth=Math.round(P.deep/10);
+money+=found.length*150;
+S.money+=money;
+S.deep=Math.max(S.deep,depth);
+S.found.push(...found);
+S.run=null;
+
+let final=S.found.length===4&&!S.ending;
+P=null;mode="result";
+$("hud").classList.add("hidden");
+save();updateMenu();
+
+if(ok){
+tone(390,.55,"sine",.05,620);
+setTimeout(()=>tone(780,.6),200);
+}else{
+tone(220,.8,"triangle",.06,60);
+}
+
+let h=`<h2>${ok?"С возвращением!":"Аварийное спасение"}</h2>
+<p>${ok?"Подлодка успешно вернулась на базу.":"Спасательный буй доставил тебя на поверхность. Часть груза потеряна."}</p>
+<div class="line"><b>Глубина</b><b>${depth} м</b></div>
+<div class="line"><b>Получено</b><b class="gold">◆ ${money}</b></div>
+<div class="line"><b>Баланс</b><b class="gold">◆ ${S.money}</b></div>`;
+
+found.forEach(i=>{
+h+=`<p class="aqua">Обнаружено: ${relics[i].name}</p><p>${stories[i]}</p>`;
+});
+
+if(final){
+h+=`<p class="aqua">Океан отвечает на твой сигнал...</p>`;
+h+=btn("Услышать ответ","ending()",true);
+}else{
+h+=btn("Следующее погружение","startDive()",true);
+h+=btn("Мастерская","home();shop()");
+h+=btn("Главное меню","home()");
+}
+panel(h);
+}
+
+function ending(){
+S.ending=true;
+if(!S.species.includes(4))S.species.push(4);
+save();closePanel();
+$("home").classList.add("hidden");
+$("hud").classList.add("hidden");
+mode="ending";cinema=0;
+audioOn();
+tone(90,6,"sine",.07,160);
+}
+
+function effect(x,y,c,n=10){
+for(let i=0;i<n;i++){
+let a=Math.random()*TAU,s=15+Math.random()*75;
+particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,
+life:.5+Math.random()*.6,c,r:1+Math.random()*2.8});
+}
+}
+
+function floating(x,y,t,c){
+texts.push({x,y,t,c,life:1.4});
+}
+
+function discover(i){
+if(S.species.includes(i))return;
+S.species.push(i);
+toast("Новый обитатель добавлен в дневник");
+}
+
+function enemyPos(e){
+return {
+x:e.x+Math.sin(time*.7+e.k)*31,
+y:e.y+Math.cos(time*.9+e.k)*20
+};
+}
+
+function ping(){
+if(mode!=="game"||P.cool>0)return;
+audioOn();
+P.cool=cooldown();
+P.scan=6;
+rings.push({x:P.x,y:P.y,r:4,life:1.8});
+tone(950,1.4,"sine",.075,270);
+vibrate();
+
+for(const e of enemies){
+let a=enemyPos(e);
+if(dist(a.x,a.y,P.x,P.y)<230){
+e.stun=5;
+discover(1);
+}
+}
+
+for(const f of fish){
+if(dist(f.x,f.y,P.x,P.y)<220){
+discover(f.y>1700?2:0);
+break;
+}
+}
+
+if(P.y>2050&&P.y<2750)discover(3);
+}
+
+cv.addEventListener("pointerdown",e=>{
+if(mode!=="game"||joy.id!==null)return;
+audioOn();
+let x=e.clientX*W/innerWidth;
+let y=e.clientY*H/innerHeight;
+joy={id:e.pointerId,x,y,dx:0,dy:0};
+try{cv.setPointerCapture(e.pointerId)}catch{}
+$("tip").classList.add("hidden");
+});
+
+cv.addEventListener("pointermove",e=>{
+if(e.pointerId!==joy.id)return;
+let dx=e.clientX*W/innerWidth-joy.x;
+let dy=e.clientY*H/innerHeight-joy.y;
+let m=Math.max(54,Math.hypot(dx,dy));
+joy.dx=dx/m;joy.dy=dy/m;
+});
+
+function release(e){
+if(e.pointerId===joy.id){
+joy.id=null;joy.dx=0;joy.dy=0;
+}
+}
+cv.addEventListener("pointerup",release);
+cv.addEventListener("pointercancel",release);
+cv.addEventListener("lostpointercapture",release);
+
+function update(dt){
+if(mode!=="game"||!P)return;
+let p=P;
+
+p.elapsed+=dt;
+p.inv=Math.max(0,p.inv-dt);
+p.cool=Math.max(0,p.cool-dt);
+p.scan=Math.max(0,p.scan-dt);
+warning=Math.max(0,warning-dt);
+shake=Math.max(0,shake-dt*9);
+
+let dx=joy.id===null?0:joy.dx;
+let dy=joy.id===null?0:joy.dy;
+
+let sp=speed();
+
+p.vx+=(dx*sp-p.vx)*Math.min(1,dt*6);
+p.vy+=(dy*sp-p.vy)*Math.min(1,dt*6);
+
+if(Math.abs(p.vx)>10)p.direction=Math.sign(p.vx);
+
+p.angle+=(clamp(p.vy/sp*.65,-.7,.7)-p.angle)*dt*5;
+
+p.x+=p.vx*dt;
+p.y+=p.vy*dt;
+
+for(let r of rocks){
+let d=dist(p.x,p.y,r.x,r.y);
+if(d<r.r+15){
+let a=Math.atan2(p.y-r.y,p.x-r.x);
+p.x=r.x+Math.cos(a)*(r.r+15);
+p.y=r.y+Math.sin(a)*(r.r+15);
+}
+}
+
+p.x=clamp(p.x,24,936);
+p.y=clamp(p.y,18,3330);
+p.deep=Math.max(p.deep,p.y);
+
+let newZone=Math.min(4,Math.floor(p.y/700));
+if(newZone!==p.zone){
+p.zone=newZone;
+toast(zones[newZone][0]);
+}
+
+if(p.y<65)p.air=Math.min(capacity(),p.air+dt*8);
+else p.air-=dt;
+
+if(p.air<10&&warning<=0){
+warning=3;
+tone(290,.2,"triangle",.04,180);
+toast("Мало кислорода! Всплывай!");
+}
+
+if(p.air<=0||p.hp<=0){
+finish(false);return;
+}
+
+if(Math.random()<dt*8){
+particles.push({
+x:p.x-p.direction*24,y:p.y+4,
+vx:-p.direction*(10+Math.random()*30),
+vy:-10-Math.random()*18,
+life:1.2,c:"#b7fbff80",r:1+Math.random()*2
+});
+}
+
+for(let a of items){
+if(p.taken.includes(a.index))continue;
+let d=dist(p.x,p.y,a.x,a.y);
+
+if(a.type===0&&d<36+S.magnet*20){
+a.x+=(p.x-a.x)*dt*8;
+a.y+=(p.y-a.y)*dt*8;
+}
+
+if(d>27)continue;
+
+if(a.type===1&&p.air>capacity()-2)continue;
+if(a.type===2&&p.hp>=maximumHP())continue;
+
+p.taken.push(a.index);
+
+if(a.type===0){
+p.gold+=a.value;
+effect(a.x,a.y,"#ffdc84");
+floating(a.x,a.y,"+"+a.value,"#ffdf8b");
+tone(600+Math.random()*220,.18,"sine",.04,980);
+}
+if(a.type===1){
+p.air=Math.min(capacity(),p.air+12);
+effect(a.x,a.y,"#98f6ff",18);
+floating(a.x,a.y,"O₂ +12","#9dfaff");
+tone(310,.45,"sine",.045,720);
+}
+if(a.type===2){
+p.hp=Math.min(maximumHP(),p.hp+35);
+effect(a.x,a.y,"#91ffb3");
+floating(a.x,a.y,"+35 HP","#91ffb3");
+tone(350,.45,"sine",.04,600);
+}
+if(a.type===3){
+p.got.push(a.id);
+effect(a.x,a.y,"#9fffee",34);
+toast("Сигнал найден! Вернись на поверхность");
+tone(440,.8,"sine",.06,880);
+setTimeout(()=>tone(660,.8),250);
+vibrate(50);
+save();
+}
+}
+
+for(let e of enemies){
+e.stun=Math.max(0,e.stun-dt);
+let a=enemyPos(e);
+if(!e.stun&&p.inv<=0&&dist(a.x,a.y,p.x,p.y)<32){
+p.inv=1.8;
+p.hp-=19+Math.floor(p.y/850)*3;
+shake=3;
+p.vx+=(p.x-a.x)*6;
+p.vy+=(p.y-a.y)*6;
+vibrate(60);
+effect(p.x,p.y,"#ff8a9c",20);
+tone(130,.4,"sawtooth",.035,45);
+}
+}
+
+camX+=(clamp(p.x-W/2,0,960-W)-camX)*dt*5;
+camY+=(clamp(p.y-H*.43,-125,3400-H)-camY)*dt*5;
+
+$("dock").classList.toggle("hidden",p.y>85);
+$("sonar").innerHTML=p.cool>0?
+`${Math.ceil(p.cool)}<small>СЕК.</small>`:"◎<small>СОНАР</small>";
+$("sonar").style.opacity=p.cool>0?.55:1;
+
+saveTimer+=dt;
+if(saveTimer>=2){saveTimer=0;save()}
+}
+
+function updateFX(dt){
+particles=particles.filter(a=>{
+a.x+=a.vx*dt;
+a.y+=a.vy*dt;
+a.vy-=8*dt;
+a.life-=dt;
+return a.life>0;
+});
+
+rings=rings.filter(a=>{
+a.r+=190*dt;
+a.life-=dt;
+return a.life>0;
+});
+
+texts=texts.filter(a=>{
+a.y-=24*dt;
+a.life-=dt;
+return a.life>0;
+});
+}
+
+function water(depth){
+let z=zones[Math.min(4,Math.floor(Math.max(0,depth)/700))];
+let grad=g.createLinearGradient(0,0,0,H);
+grad.addColorStop(0,z[1]);
+grad.addColorStop(.6,z[2]);
+grad.addColorStop(1,"#041323");
+g.fillStyle=grad;
+g.fillRect(0,0,W,H);
+
+if(depth<1000){
+g.save();
+g.globalAlpha=Math.max(0,.1-depth*.00008);
+for(let i=0;i<7;i++){
+let x=i*85-120+Math.sin(time*.22+i)*20;
+g.fillStyle="#a5ffff";
+g.beginPath();
+g.moveTo(x,0);
+g.lineTo(x+18,0);
+g.lineTo(x+220,H);
+g.lineTo(x+120,H);
+g.closePath();
+g.fill();
+}
+g.restore();
+}
+}
+
+function surface(y){
+let sky=g.createLinearGradient(0,0,0,Math.max(1,y));
+sky.addColorStop(0,"#75bfce");
+sky.addColorStop(1,"#ffdbb1");
+g.fillStyle=sky;
+g.fillRect(0,0,W,y+3);
+
+glow(268,y-53,80,"#ffebac90");
+circle(268,y-53,20,"#fff0c8");
+
+for(let j=0;j<3;j++){
+g.fillStyle=["#396d80","#26566b","#143e54"][j];
+g.beginPath();
+g.moveTo(0,y);
+for(let x=0;x<=W+8;x+=8){
+g.lineTo(x,y-10-j*4-Math.sin(x*.026+j*4)*9-Math.sin(x*.051)*6);
+}
+g.lineTo(W,y);g.closePath();g.fill();
+}
+
+for(let i=0;i<3;i++){
+g.strokeStyle=i===0?"#e5ffffbb":"#c0f9ff42";
+g.lineWidth=i===0?2:1;
+g.beginPath();
+for(let x=0;x<=W;x+=5){
+g.lineTo(x,y+i*7+Math.sin(x*.055+time*1.4+i)*3);
+}
+g.stroke();
+}
+}
+
+function drawFish(x,y,s,dir,k,deep=false){
+g.save();g.translate(x,y);g.scale(dir,1);
+let c=deep?"#759bb2":"#b4edee";
+g.globalAlpha=.6;
+g.fillStyle=c;
+g.beginPath();
+g.moveTo(-s*.6,0);
+g.lineTo(-s*1.4,-s*.45);
+g.lineTo(-s*1.4,s*.45);
+g.closePath();g.fill();
+
+ellipse(0,0,s,s*.38,c);
+circle(s*.52,-1,1.2,"#082237");
+if(deep){
+line(s*.5,-2,s*.7,-7,"#84fff8",.7);
+circle(s*.7,-7,1.6,"#a3ffe5");
+}
+g.restore();
+}
+
+function drawRock(a){
+let {x,y,r,k}=a;
+g.save();g.translate(x,y);
+
+let grad=g.createLinearGradient(-r,-r,r,r);
+grad.addColorStop(0,"#245267");
+grad.addColorStop(.55,"#112f45");
+grad.addColorStop(1,"#061a2e");
+g.fillStyle=grad;
+g.beginPath();
+for(let i=0;i<=15;i++){
+let ang=i/15*TAU;
+let rr=r*(1+.065*Math.sin(ang*5+k));
+g.lineTo(Math.cos(ang)*rr,Math.sin(ang)*rr);
+}
+g.closePath();g.fill();
+
+for(let i=0;i<6;i++){
+let u=-.75+i*.29;
+let xx=u*r,yy=-Math.sqrt(1-u*u)*r;
+let h=12+Math.sin(i*32+k)*9;
+let c=y>2100?"#a282db":"#3ea598";
+g.strokeStyle=c;
+g.lineWidth=2.2;
+g.beginPath();
+g.moveTo(xx,yy);
+g.quadraticCurveTo(xx+5,yy-h*.5,
+xx+Math.sin(time*.8+k+i)*5,yy-h);
+g.stroke();
+circle(xx+Math.sin(time*.8+k+i)*5,yy-h,1.8,
+y>2100?"#e6a9ff":"#8df8c2");
+}
+g.restore();
+}
+
+function drawItem(a){
+let x=a.x,y=a.y+Math.sin(time*1.8+a.k)*3;
+
+if(a.type===0){
+glow(x,y,24,"#ffd97040");
+g.save();g.translate(x,y);
+g.rotate(.2+Math.sin(time+a.k)*.16);
+g.fillStyle="#ffd97a";
+g.beginPath();
+g.moveTo(0,-8);g.lineTo(6,-2);
+g.lineTo(3,6);g.lineTo(-3,7);
+g.lineTo(-6,-1);g.closePath();g.fill();
+line(-3,-2,0,-6,"#fff8ce",2);
+g.restore();
+}
+
+if(a.type===1){
+glow(x,y,34,"#5ef0ff60");
+circle(x,y,11,"#77eeff30");
+g.strokeStyle="#a9ffff";g.lineWidth=1.5;
+g.beginPath();g.arc(x,y,11,0,TAU);g.stroke();
+circle(x-4,y-4,2.5,"#ffffff");
+text("O₂",x,y+4,9,"#e1ffff","center");
+}
+
+if(a.type===2){
+glow(x,y,28,"#77ffa54a");
+box(x-10,y-10,20,20,5,"#246f60");
+line(x-5,y,x+5,y,"#adffbe",3);
+line(x,y-5,x,y+5,"#adffbe",3);
+}
+
+if(a.type===3){
+let r=24+Math.sin(time*2)*5;
+glow(x,y,68,"#87ffe887");
+g.strokeStyle="#9affdd88";
+g.lineWidth=1.4;
+g.beginPath();g.arc(x,y,r,0,TAU);g.stroke();
+g.save();g.translate(x,y);g.rotate(time*.5);
+g.strokeStyle="#aaffed";g.lineWidth=2;
+g.strokeRect(-11,-11,22,22);
+g.rotate(PI/4);g.strokeRect(-8,-8,16,16);
+g.restore();
+circle(x,y,5,"#ffffff");
+text("СИГНАЛ",x,y-36,10,"#bcfff0","center");
+}
+}
+
+function jelly(e){
+let a=enemyPos(e);
+let x=a.x,y=a.y;
+let c=e.stun>0?"#79f6fc":"#ff7caa";
+
+glow(x,y,42,e.stun>0?"#71edff33":"#ff5c9955");
+g.save();g.translate(x,y);
+g.strokeStyle=c;
+g.lineWidth=1.4;
+
+for(let i=-2;i<=2;i++){
+g.beginPath();g.moveTo(i*5,2);
+for(let k=0;k<8;k++){
+g.lineTo(i*5+Math.sin(time*3+k*.7+i)*3,3+k*3);
+}
+g.stroke();
+}
+
+g.fillStyle=c;
+g.globalAlpha=.75;
+g.beginPath();
+g.ellipse(0,0,17,15+Math.sin(time*3+e.k)*2,0,PI,TAU);
+g.lineTo(17,4);g.lineTo(-17,4);
+g.closePath();g.fill();
+g.globalAlpha=1;
+ellipse(-5,-7,5,2,"#ffe7ef9c");
+circle(-5,-1,1.5,"#4b274c");
+circle(5,-1,1.5,"#4b274c");
+g.restore();
+}
+
+function submarine(x,y,direction,angle,scale=1){
+g.save();
+g.translate(x,y);
+g.scale(direction*scale,scale);
+g.rotate(angle);
+
+let beam=g.createLinearGradient(20,0,155,0);
+beam.addColorStop(0,"#ffefa344");
+beam.addColorStop(1,"#ffefa300");
+g.fillStyle=beam;
+g.beginPath();
+g.moveTo(23,-4);g.lineTo(165,-55);
+g.lineTo(165,55);g.lineTo(23,4);
+g.closePath();g.fill();
+
+box(-10,-20,19,12,4,"#db9444");
+box(-7,-24,9,6,2,"#123849");
+line(-4,-24,-4,-29,"#b2d4da",2);
+line(-4,-29,3,-29,"#b2d4da",2);
+
+box(-29,-6,12,12,3,"#2b5261");
+ellipse(-30,0,2,10*Math.abs(Math.sin(time*19))+2,"#a2c8cf");
+
+let body=g.createLinearGradient(0,-16,0,18);
+body.addColorStop(0,"#ffe79a");
+body.addColorStop(.38,"#ffbe4e");
+body.addColorStop(1,"#af5a2c");
+
+ellipse(0,0,27,16,body);
+ellipse(-4,10,19,4,"#bd712c");
+
+line(-19,-10,-19,9,"#ad742a",1);
+circle(7,-1,12,"#203b49");
+circle(7,-1,9,"#69bed0");
+circle(7,-1,7,"#194964");
+circle(4,-4,2.5,"#c8f9ff");
+circle(9,1,1.3,"#84cdda");
+
+box(-8,13,22,4,2,"#804728");
+line(-13,18,13,18,"#bbd3cd",1.5);
+
+for(let i=0;i<3;i++)circle(-14+i*4,3,1.1,"#835329");
+circle(25,0,3.3,"#fff6ae");
+glow(26,0,13,"#fff0a890");
+circle(-21,-6,2,"#ff6c57");
+g.restore();
+}
+
+function whale(x,y,s){
+g.save();
+g.translate(x,y);
+g.scale(s,s);
+let wag=Math.sin(time*1.25)*12;
+let grad=g.createLinearGradient(0,-60,0,60);
+grad.addColorStop(0,"#57b9c5");
+grad.addColorStop(.55,"#1e667e");
+grad.addColorStop(1,"#102d4d");
+
+g.fillStyle=grad;
+g.beginPath();
+g.moveTo(-115,wag);
+g.bezierCurveTo(-70,-17,-25,-68,57,-43);
+g.bezierCurveTo(125,-25,132,14,92,29);
+g.bezierCurveTo(42,48,-50,25,-115,wag+7);
+g.closePath();g.fill();
+
+g.beginPath();
+g.moveTo(-105,wag);
+g.quadraticCurveTo(-130,wag-31,-160,wag-32);
+g.quadraticCurveTo(-149,wag-8,-127,wag+3);
+g.quadraticCurveTo(-150,wag+10,-158,wag+32);
+g.quadraticCurveTo(-125,wag+30,-105,wag+5);
+g.fill();
+
+g.fillStyle="#265f79";
+g.beginPath();
+g.moveTo(14,12);
+g.quadraticCurveTo(-12,35,-50,56+wag*.3);
+g.quadraticCurveTo(-15,58,37,25);
+g.fill();
+
+for(let i=0;i<25;i++){
+let xx=-75+i*6;
+let yy=-8+Math.sin(i*.7)*9;
+circle(xx,yy,1.3+Math.sin(i)*.6,"#adfff0");
+}
+
+glow(73,-7,22,"#91fff99a");
+circle(73,-7,4,"#dcffff");
+circle(74,-7,1.8,"#0a3b55");
+g.restore();
+}
+
+function backdrop(){
+let depth=P?P.y:0;
+water(depth);
+
+if(camY<0)surface(-camY);
+
+g.save();
+g.translate(-camX,-camY);
+
+for(let i=0;i<18;i++){
+let x=40+(i*163)%920;
+let y=530+i*165;
+if(y<camY-250||y>camY+H+250)continue;
+g.globalAlpha=.14;
+ellipse(x,y,95+30*Math.sin(i),175,"#051827");
+}
+g.globalAlpha=1;
+
+if(depth>1250&&depth<2550){
+for(let i=0;i<10;i++){
+let x=40+i*100,y=2010+Math.sin(i*6)*110;
+box(x,y-200,50,240,3,"#0b2036");
+box(x-8,y-211,66,15,2,"#132e44");
+for(let k=0;k<5;k++)
+box(x+12,y-178+k*35,9,14,2,"#4ce6d522");
+}
+}
+
+if(depth>1900&&depth<2950){
+g.globalAlpha=.26;
+let x=480+Math.sin(time*.15)*390;
+let y=2390+Math.sin(time*.35)*80;
+whale(x,y,.65);
+g.globalAlpha=1;
+}
+
+for(let f of fish){
+let x=(f.x+time*9*f.dir+96000)%960;
+let y=f.y+Math.sin(time+f.k)*7;
+if(x<camX-40||x>camX+W+40||
+y<camY-30||y>camY+H+30)continue;
+for(let i=0;i<3;i++){
+drawFish(x+i*14,y+Math.sin(f.k+i)*13,
+f.s*(1-i*.13),f.dir,f.k,y>1700);
+}
+}
+
+for(let a of dust){
+let y=a.y+Math.sin(time*.35+a.k)*13;
+if(a.x<camX||a.x>camX+W||y<camY||y>camY+H)continue;
+circle(a.x+Math.sin(time*.3+a.k)*5,y,a.r,"#a0ecff50");
+}
+
+for(let r of rocks){
+if(r.x<camX-100||r.x>camX+W+100||
+r.y<camY-100||r.y>camY+H+100)continue;
+drawRock(r);
+}
+
+for(let a of items){
+if(P.taken.includes(a.index))continue;
+if(a.x<camX-40||a.x>camX+W+40||
+a.y<camY-60||a.y>camY+H+60)continue;
+drawItem(a);
+}
+
+for(let e of enemies){
+if(e.y<camY-60||e.y>camY+H+60||
+e.x<camX-60||e.x>camX+W+60)continue;
+jelly(e);
+}
+
+for(let a of rings){
+g.strokeStyle=`rgba(114,255,231,${Math.min(1,a.life)*.65})`;
+g.lineWidth=2;
+g.beginPath();g.arc(a.x,a.y,a.r,0,TAU);g.stroke();
+}
+
+for(let a of particles){
+g.globalAlpha=clamp(a.life,0,1);
+circle(a.x,a.y,a.r,a.c);
+}
+g.globalAlpha=1;
+
+if(P.inv<=0||Math.floor(time*12)%2===0){
+submarine(P.x,P.y,P.direction,P.angle);
+}
+
+for(let a of texts){
+g.globalAlpha=Math.min(1,a.life);
+text(a.t,a.x,a.y-16,14,a.c,"center",700);
+}
+g.globalAlpha=1;
+g.restore();
+
+if(P.y>1000){
+let x=P.x-camX,y=P.y-camY;
+let dark=g.createRadialGradient(x,y,45,x,y,325);
+dark.addColorStop(0,"#00000b00");
+dark.addColorStop(1,`rgba(0,3,17,${Math.min(.66,(P.y-1000)/3000)})`);
+g.fillStyle=dark;
+g.fillRect(0,0,W,H);
+}
+}
+
+function arrow(tx,ty,label,c){
+let x=P.x-camX,y=P.y-camY;
+let a=Math.atan2(ty-P.y,tx-P.x);
+let xx=x+Math.cos(a)*78;
+let yy=y+Math.sin(a)*78;
+g.save();g.translate(xx,yy);g.rotate(a);
+g.fillStyle=c;
+g.beginPath();
+g.moveTo(9,0);g.lineTo(-6,-6);
+g.lineTo(-3,0);g.lineTo(-6,6);
+g.closePath();g.fill();
+g.restore();
+text(label,clamp(xx,55,W-55),yy+20,11,c,"center",600);
+}
+
+function drawHUD(){
+let top=Math.max(20,H*.055);
+box(13,top-9,244,82,18,"#031b2ac9");
+
+text("O₂",26,top+13,13,"#aafff7","left",700);
+box(57,top+3,127,8,4,"#ffffff19");
+let airColor=P.air<10?"#ff7c89":"#74e8d7";
+box(57,top+3,127*clamp(P.air/capacity(),0,1),8,4,airColor);
+text(Math.ceil(P.air)+"с",195,top+13,13,airColor);
+
+text("♥",26,top+35,14,"#ff8d9e");
+box(57,top+25,127,8,4,"#ffffff19");
+box(57,top+25,127*clamp(P.hp/maximumHP(),0,1),8,4,"#fb8799");
+text(Math.ceil(Math.max(0,P.hp)),195,top+35,13,"#ffd1d7");
+
+text(Math.round(P.y/10)+" м",26,top+59,16,"#efffff","left",700);
+text("◆ "+P.gold,108,top+59,14,"#ffdc87");
+text("◇ "+(S.found.length+P.got.length)+"/4",180,top+59,13,"#9ef7ea");
+
+text(zones[P.zone][0],18,top+94,12,"#c0ecf3");
+
+if(P.got.length||P.air<13){
+arrow(P.x,0,"НАВЕРХ","#a6ffe1");
+}else if(P.scan>0){
+let target=relics.map((r,i)=>({...r,i}))
+.filter(r=>!S.found.includes(r.i)&&!P.got.includes(r.i))
+.sort((a,b)=>dist(P.x,P.y,a.x,a.y)-dist(P.x,P.y,b.x,b.y))[0];
+if(target){
+let d=Math.round(dist(P.x,P.y,target.x,target.y)/10);
+arrow(target.x,target.y,d+" м","#b5fff1");
+}
+}
+
+if(joy.id!==null){
+circle(joy.x,joy.y,44,"#a9edff15");
+g.strokeStyle="#b4eeff50";g.lineWidth=1.2;
+g.beginPath();g.arc(joy.x,joy.y,44,0,TAU);g.stroke();
+circle(joy.x+joy.dx*36,joy.y+joy.dy*36,19,"#b8f5ff60");
+}
+
+if(P.air<10){
+g.strokeStyle=`rgba(255,70,90,${.25+Math.sin(time*5)*.16})`;
+g.lineWidth=12;
+g.strokeRect(0,0,W,H);
+}
+
+if(P.elapsed<8&&P.y<150&&S.dives===1){
+text("Погрузись вниз ↓",W/2,H*.64,15,
+"#c8ffff","center");
+}
+}
+
+function drawHome(){
+let grad=g.createLinearGradient(0,0,0,H);
+grad.addColorStop(0,"#0e8296");
+grad.addColorStop(.36,"#07516b");
+grad.addColorStop(.75,"#06253e");
+grad.addColorStop(1,"#040f20");
+g.fillStyle=grad;g.fillRect(0,0,W,H);
+
+for(let i=0;i<6;i++){
+let x=-90+i*90+Math.sin(time*.25+i)*15;
+g.fillStyle="#aeffff0c";
+g.beginPath();
+g.moveTo(x,0);g.lineTo(x+20,0);
+g.lineTo(x+260,H);g.lineTo(x+130,H);
+g.closePath();g.fill();
+}
+
+glow(110,80,220,"#83faff36");
+
+for(let i=0;i<80;i++){
+let x=(i*71.42)%W;
+let y=(i*97.62+H-(time*(3+i%5))%H)%H;
+circle(x+Math.sin(time*.4+i)*5,y,.5+i%3*.44,"#bcfaff47");
+}
+
+for(let i=0;i<12;i++){
+let x=(i*43+time*11)%(W+70)-35;
+let y=H*.17+Math.sin(i*5.3)*29+Math.sin(time+i)*3;
+drawFish(x,y,6+i%4,1,i);
+}
+
+g.globalAlpha=.34;
+whale(W*.42+Math.sin(time*.18)*65,H*.3+Math.sin(time*.5)*12,.94);
+g.globalAlpha=1;
+
+let x=W*.56+Math.sin(time*.45)*12;
+let y=H*.265+Math.cos(time*.9)*8;
+glow(x,y,80,"#ffd99123");
+submarine(x,y,1,Math.sin(time*.55)*.1,1.45);
+
+for(let i=0;i<12;i++){
+let u=(time*.28+i*.127)%1;
+let xx=x-45-u*75+Math.sin(i+time)*6;
+let yy=y-u*85;
+circle(xx,yy,1+i%3,"#c5faff55");
+}
+}
+
+function drawEnding(dt){
+cinema+=dt;
+let grad=g.createLinearGradient(0,0,0,H);
+grad.addColorStop(0,"#0b5263");
+grad.addColorStop(1,"#040c22");
+g.fillStyle=grad;g.fillRect(0,0,W,H);
+
+for(let i=0;i<100;i++){
+let x=(i*83.12)%W;
+let y=(i*63.43+H-(time*8)%H)%H;
+circle(x,y,1+Math.sin(time+i)*.6,"#91fff0a0");
+}
+
+glow(W/2,H*.42,220,"#80ffe930");
+let xx=-180+Math.min(1,cinema/7)*(W*.5+180);
+whale(xx,H*.39+Math.sin(time*.8)*10,1.28);
+submarine(W*.68,H*.57+Math.sin(time)*5,-1,-.1,.85);
+
+if(cinema>3){
+g.globalAlpha=clamp((cinema-3)/2,0,1);
+text("ОКЕАН БОЛЬШЕ",W/2,H*.15,22,"#d6fff8","center",300);
+text("НЕ МОЛЧИТ",W/2,H*.15+31,22,"#d6fff8","center",300);
+g.globalAlpha=1;
+}
+
+if(cinema>6){
+text("Иногда, чтобы найти дорогу домой,",W/2,H*.73,15,"#c6edf3","center");
+text("нужно погрузиться глубже.",W/2,H*.73+25,15,"#c6edf3","center");
+}
+
+if(cinema>13){
+mode="result";
+panel(`
+<div class="brand">ЭПИЛОГ</div>
+<h2>Хранитель океана</h2>
+<p>Четыре сигнала сложились в одну мелодию. Впервые за двадцать лет океан запел.</p>
+<p>Отец не оставил тебе карту сокровищ. Он оставил тебе целый мир, который нужно беречь.</p>
+<p class="aqua">Все четыре сигнала найдены.</p>
+<p>Ты можешь продолжить исследовать океан, улучшать подлодку и заполнить дневник существ.</p>
+${btn("Продолжить исследование","home()",true)}
+`);
+}
+}
+
+function frame(now){
+let dt=Math.min(.04,(now-last)/1000||0);
+last=now;
+if(!document.hidden){
+if(mode!=="pause")time+=dt;
+music(dt);
+
+if(mode==="game"){
+update(dt);
+updateFX(dt);
+}
+
+if((mode==="game"||mode==="pause")&&P){
+g.save();
+if(shake>0&&mode==="game"){
+g.translate((Math.random()-.5)*shake*3,(Math.random()-.5)*shake*3);
+}
+backdrop();
+g.restore();
+drawHUD();
+}else if(mode==="ending"){
+drawEnding(dt);
+}else{
+drawHome();
+}
+}
+requestAnimationFrame(frame);
+}
+
+document.addEventListener("visibilitychange",()=>{
+if(document.hidden){
+if(mode==="game")pauseGame();
+save();
+if(audio)audio.suspend().catch(()=>{});
+}
+});
+
+addEventListener("pagehide",()=>save());
+
+document.addEventListener("contextmenu",e=>e.preventDefault());
+
+if("serviceWorker" in navigator&&location.protocol==="https:"){
+navigator.serviceWorker.register("./sw.js").catch(()=>{});
+}
+
+updateMenu();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
